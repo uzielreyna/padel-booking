@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  client
+  admin
+
+  @@map("user_role")
+}
+
+enum BookingStatus {
+  confirmed
+  cancelled
+
+  @@map("booking_status")
+}
+
+model User {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String
+  email             String    @unique
+  passwordHash      String    @map("password_hash")
+  role              UserRole  @default(client)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  bookings          Booking[] @relation("BookingUser")
+  cancelledBookings Booking[] @relation("BookingCancelledBy")
+  blocks            Block[]
+
+  @@map("users")
+}
+
+model Court {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String    @unique
+  priceCents Int       @map("price_cents")
+  isActive   Boolean   @default(true) @map("is_active")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  bookings   Booking[]
+  blocks     Block[]
+
+  @@map("courts")
+}
+
+model Settings {
+  id          Int      @id @default(1) @db.SmallInt
+  openingTime DateTime @map("opening_time") @db.Time(6)
+  closingTime DateTime @map("closing_time") @db.Time(6)
+  slotMinutes Int      @default(60) @map("slot_minutes")
+  timezone    String   @default("America/Argentina/Cordoba")
+
+  @@map("settings")
+}
+
+model Booking {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  courtId       String        @map("court_id") @db.Uuid
+  startAt       DateTime      @map("start_at") @db.Timestamptz(6)
+  priceCents    Int           @map("price_cents")
+  status        BookingStatus @default(confirmed)
+  cancelledAt   DateTime?     @map("cancelled_at") @db.Timestamptz(6)
+  cancelledById String?       @map("cancelled_by") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  user          User          @relation("BookingUser", fields: [userId], references: [id])
+  court         Court         @relation(fields: [courtId], references: [id])
+  cancelledBy   User?         @relation("BookingCancelledBy", fields: [cancelledById], references: [id])
+
+  @@index([userId, startAt], map: "idx_bookings_user")
+  @@index([startAt], map: "idx_bookings_start")
+  @@map("bookings")
+}
+
+model Block {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courtId     String?  @map("court_id") @db.Uuid
+  startAt     DateTime @map("start_at") @db.Timestamptz(6)
+  endAt       DateTime @map("end_at") @db.Timestamptz(6)
+  reason      String?
+  createdById String   @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  court       Court?   @relation(fields: [courtId], references: [id])
+  createdBy   User     @relation(fields: [createdById], references: [id])
+
+  @@index([startAt, endAt], map: "idx_blocks_range")
+  @@map("blocks")
+}
