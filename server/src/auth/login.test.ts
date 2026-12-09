@@ -79,20 +79,20 @@ describe("GET /auth/me y control de acceso (US-02, US-12)", () => {
   it("un cliente en una ruta de admin recibe 403", async () => {
     const { body } = await login("ana@padel.test");
     const res = await request(app)
-      .get("/admin/ping")
+      .get("/admin/courts")
       .set("Authorization", `Bearer ${body.token}`);
     expect(res.status).toBe(403);
   });
 
   it("un usuario sin sesión en una ruta de admin recibe 401", async () => {
-    const res = await request(app).get("/admin/ping");
+    const res = await request(app).get("/admin/courts");
     expect(res.status).toBe(401);
   });
 
   it("un admin accede a la ruta de admin", async () => {
     const { body } = await login("admin@padel.test");
     const res = await request(app)
-      .get("/admin/ping")
+      .get("/admin/courts")
       .set("Authorization", `Bearer ${body.token}`);
     expect(res.status).toBe(200);
   });
