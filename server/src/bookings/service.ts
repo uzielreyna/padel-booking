@@ -134,3 +134,53 @@ export async function cancelBooking(
     data: { status: "cancelled", cancelledAt: now, cancelledById: userId },
   });
 }
+
+export async function adminAgenda(date: string) {
+  const settings = await prisma.settings.findUnique({ where: { id: 1 } });
+  if (!settings) throw new BookingError(404, "Configuración no inicializada");
+
+  const dayStart = DateTime.fromISO(date, { zone: settings.timezone }).startOf("day");
+  if (!dayStart.isValid) throw new BookingError(400, "Fecha inválida");
+  const dayEnd = dayStart.plus({ days: 1 });
+
+  const bookings = await prisma.booking.findMany({
+    where: {
+      status: "confirmed",
+      startAt: { gte: dayStart.toJSDate(), lt: dayEnd.toJSDate() },
+    },
+    include: {
+      court: { select: { name: true } },
+      user: { select: { name: true, email: true } },
+    },
+    orderBy: [{ startAt: "asc" }],
+  });
+
+  return {
+    date,
+    bookings: bookings.map((b) => ({
+      id: b.id,
+      courtId: b.courtId,
+      courtName: b.court.name,
+      startAt: b.startAt.toISOString(),
+      priceCents: b.priceCents,
+      customer: { name: b.user.name, email: b.user.email },
+    })),
+  };
+}
+
+export async function adminCancelBooking(
+  bookingId: string,
+  adminId: string,
+  now: Date = new Date()
+) {
+  const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
+  if (!booking) throw new BookingError(404, "Reserva no encontrada");
+  if (booking.status === "cancelled") {
+    throw new BookingError(409, "La reserva ya está cancelada");
+  }
+
+  return prisma.booking.update({
+    where: { id: bookingId },
+    data: { status: "cancelled", cancelledAt: now, cancelledById: adminId },
+  });
+}
