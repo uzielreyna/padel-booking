@@ -77,3 +77,60 @@ export async function createBooking(
     throw e;
   }
 }
+
+export const CANCEL_MIN_HOURS = 24;
+
+export async function listMyBookings(userId: string, now: Date = new Date()) {
+  const bookings = await prisma.booking.findMany({
+    where: { userId },
+    include: { court: { select: { name: true } } },
+    orderBy: { startAt: "asc" },
+  });
+
+  const toDto = (b: (typeof bookings)[number]) => ({
+    id: b.id,
+    courtId: b.courtId,
+    courtName: b.court.name,
+    startAt: b.startAt.toISOString(),
+    priceCents: b.priceCents,
+    status: b.status,
+    cancellable:
+      b.status === "confirmed" &&
+      b.startAt.getTime() - now.getTime() >= CANCEL_MIN_HOURS * 60 * 60 * 1000,
+  });
+
+  const upcoming = bookings
+    .filter((b) => b.status === "confirmed" && b.startAt > now)
+    .map(toDto);
+  const history = bookings
+    .filter((b) => !(b.status === "confirmed" && b.startAt > now))
+    .map(toDto)
+    .reverse();
+
+  return { upcoming, history };
+}
+
+export async function cancelBooking(
+  bookingId: string,
+  userId: string,
+  now: Date = new Date()
+) {
+  const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
+  if (!booking || booking.userId !== userId) {
+    throw new BookingError(404, "Reserva no encontrada");
+  }
+  if (booking.status === "cancelled") {
+    throw new BookingError(409, "La reserva ya está cancelada");
+  }
+  if (booking.startAt.getTime() - now.getTime() < CANCEL_MIN_HOURS * 60 * 60 * 1000) {
+    throw new BookingError(
+      403,
+      `Solo se puede cancelar con ${CANCEL_MIN_HOURS} horas o más de anticipación`
+    );
+  }
+
+  return prisma.booking.update({
+    where: { id: bookingId },
+    data: { status: "cancelled", cancelledAt: now, cancelledById: userId },
+  });
+}
