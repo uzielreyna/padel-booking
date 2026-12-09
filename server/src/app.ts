@@ -7,6 +7,7 @@ import { settingsRouter } from "./settings/routes";
 import { availabilityRouter } from "./availability/routes";
 import { bookingsRouter } from "./bookings/routes";
 import { adminBookingsRouter } from "./bookings/adminRoutes";
+import { blocksRouter } from "./blocks/routes";
 
 export const app = express();
 
@@ -23,6 +24,7 @@ app.use("/admin/settings", settingsRouter);
 app.use("/availability", availabilityRouter);
 app.use("/bookings", bookingsRouter);
 app.use("/admin/bookings", adminBookingsRouter);
+app.use("/admin/blocks", blocksRouter);
 
 app.get("/admin/ping", requireAuth, requireAdmin, (_req, res) => {
   res.json({ ok: true });
