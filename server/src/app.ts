@@ -5,6 +5,7 @@ import { requireAuth, requireAdmin } from "./auth/middleware";
 import { courtsRouter } from "./courts/routes";
 import { settingsRouter } from "./settings/routes";
 import { availabilityRouter } from "./availability/routes";
+import { bookingsRouter } from "./bookings/routes";
 
 export const app = express();
 
@@ -19,6 +20,7 @@ app.use("/auth", authRouter);
 app.use("/admin/courts", courtsRouter);
 app.use("/admin/settings", settingsRouter);
 app.use("/availability", availabilityRouter);
+app.use("/bookings", bookingsRouter);
 
 app.get("/admin/ping", requireAuth, requireAdmin, (_req, res) => {
   res.json({ ok: true });
