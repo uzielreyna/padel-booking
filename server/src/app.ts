@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { authRouter } from "./auth/routes";
+import { requireAuth, requireAdmin } from "./auth/middleware";
 
 export const app = express();
 
@@ -12,3 +13,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/auth", authRouter);
+
+app.get("/admin/ping", requireAuth, requireAdmin, (_req, res) => {
+  res.json({ ok: true });
+});

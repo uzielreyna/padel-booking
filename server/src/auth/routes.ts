@@ -2,8 +2,9 @@ import { Router } from "express";
 import bcrypt from "bcrypt";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../prisma";
-import { registerSchema } from "./schemas";
+import { registerSchema, loginSchema } from "./schemas";
 import { signToken } from "./jwt";
+import { requireAuth } from "./middleware";
 
 export const authRouter = Router();
 
@@ -34,4 +35,40 @@ authRouter.post("/register", async (req, res) => {
     }
     throw e;
   }
+});
+
+const DUMMY_HASH = bcrypt.hashSync("dummy-password", 10);
+
+authRouter.post("/login", async (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(401).json({ error: "Credenciales inválidas" });
+  }
+
+  const { email, password } = parsed.data;
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !valid) {
+    return res.status(401).json({ error: "Credenciales inválidas" });
+  }
+
+  const token = signToken({ sub: user.id, role: user.role });
+  return res.json({
+    token,
+    user: { id: user.id, name: user.name, email: user.email, role: user.role },
+  });
+});
+
+authRouter.get("/me", requireAuth, async (req, res) => {
+  const user = await prisma.user.findUnique({ where: { id: req.auth!.sub } });
+  if (!user) {
+    return res.status(401).json({ error: "No autenticado" });
+  }
+  return res.json({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  });
 });
