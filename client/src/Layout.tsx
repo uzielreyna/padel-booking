@@ -9,6 +9,7 @@ export function Layout() {
         <strong>Padel Booking</strong>
         <nav>
           <Link to="/">Reservar</Link>
+          <Link to="/mine">Mis reservas</Link>
         </nav>
         <span className="spacer" />
         <span>{user?.name}</span>

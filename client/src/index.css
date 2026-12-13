@@ -161,3 +161,24 @@ button:disabled {
 .dot.booked { background: #dc2626; }
 .dot.blocked { background: #d97706; }
 .dot.past { background: #9ca3af; }
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.row.muted {
+  opacity: 0.65;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  max-width: 180px;
+  text-align: right;
+}
+.nav nav {
+  display: flex;
+  gap: 1rem;
+}

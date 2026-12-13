@@ -5,6 +5,7 @@ import { Layout } from "./Layout";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { Book } from "./pages/Book";
+import { MyBookings } from "./pages/MyBookings";
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/" element={<Book />} />
+              <Route path="/mine" element={<MyBookings />} />
             </Route>
           </Route>
         </Routes>
