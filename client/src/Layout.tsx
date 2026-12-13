@@ -1,0 +1,24 @@
+import { Link, Outlet } from "react-router-dom";
+import { useAuth } from "./auth";
+
+export function Layout() {
+  const { user, logout } = useAuth();
+  return (
+    <>
+      <header className="nav">
+        <strong>Padel Booking</strong>
+        <nav>
+          <Link to="/">Reservar</Link>
+        </nav>
+        <span className="spacer" />
+        <span>{user?.name}</span>
+        <button className="secondary" onClick={logout}>
+          Salir
+        </button>
+      </header>
+      <main className="page">
+        <Outlet />
+      </main>
+    </>
+  );
+}
