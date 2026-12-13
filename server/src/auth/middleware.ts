@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from "express";
-import { verifyToken, JwtPayload } from "./jwt";
+import type { Request, Response, NextFunction } from "express";
+import { verifyToken, type JwtPayload } from "./jwt";
 
 declare global {
   namespace Express {
