@@ -35,3 +35,11 @@ export type Settings = {
   slotMinutes: number;
   timezone: string;
 };
+export type AgendaBooking = {
+  id: string;
+  courtId: string;
+  courtName: string;
+  startAt: string;
+  priceCents: number;
+  customer: { name: string; email: string };
+};

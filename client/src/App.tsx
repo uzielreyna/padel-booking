@@ -8,6 +8,7 @@ import { Book } from "./pages/Book";
 import { MyBookings } from "./pages/MyBookings";
 import { Courts } from "./pages/admin/Courts";
 import { Hours } from "./pages/admin/Hours";
+import { Agenda } from "./pages/admin/Agenda";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route path="/admin/courts" element={<Courts />} />
               <Route path="/admin/hours" element={<Hours />} />
+              <Route path="/admin/agenda" element={<Agenda />} />
             </Route>
           </Route>
         </Routes>

@@ -14,6 +14,7 @@ export function Layout() {
             <>
               <Link to="/admin/courts">Canchas</Link>
               <Link to="/admin/hours">Horario</Link>
+              <Link to="/admin/agenda">Agenda</Link>
             </>
           )}
         </nav>
