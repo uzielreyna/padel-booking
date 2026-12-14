@@ -206,3 +206,12 @@ button:disabled {
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
+.warning {
+  border-left: 4px solid #d97706;
+}
+select {
+  padding: 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1rem;
+}

@@ -43,3 +43,17 @@ export type AgendaBooking = {
   priceCents: number;
   customer: { name: string; email: string };
 };
+export type Block = {
+  id: string;
+  courtId: string | null;
+  startAt: string;
+  endAt: string;
+  reason: string | null;
+};
+
+export type BlockConflict = {
+  id: string;
+  courtName: string;
+  startAt: string;
+  customer: { name: string; email: string };
+};
