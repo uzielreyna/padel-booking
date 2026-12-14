@@ -10,6 +10,12 @@ export function Layout() {
         <nav>
           <Link to="/">Reservar</Link>
           <Link to="/mine">Mis reservas</Link>
+          {user?.role === "admin" && (
+            <>
+              <Link to="/admin/courts">Canchas</Link>
+              <Link to="/admin/hours">Horario</Link>
+            </>
+          )}
         </nav>
         <span className="spacer" />
         <span>{user?.name}</span>

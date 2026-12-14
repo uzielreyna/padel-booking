@@ -21,3 +21,17 @@ export type Booking = {
   status: "confirmed" | "cancelled";
   cancellable: boolean;
 };
+export type Court = {
+  id: string;
+  name: string;
+  priceCents: number;
+  isActive: boolean;
+  warning?: { futureBookings: number };
+};
+
+export type Settings = {
+  openingTime: string;
+  closingTime: string;
+  slotMinutes: number;
+  timezone: string;
+};
