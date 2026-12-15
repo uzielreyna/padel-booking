@@ -20,7 +20,9 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/auth", authLimiter, authRouter);
+app.use("/auth/login", authLimiter);
+app.use("/auth/register", authLimiter);
+app.use("/auth", authRouter);
 app.use("/admin/courts", courtsRouter);
 app.use("/admin/settings", settingsRouter);
 app.use("/availability", availabilityRouter);
