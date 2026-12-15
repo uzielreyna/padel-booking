@@ -1,5 +1,7 @@
 # Padel Booking
 
+![CI](https://github.com/uzielreyna/padel-booking/actions/workflows/ci.yml/badge.svg)
+
 Sistema de reservas de canchas de pádel (fullstack).
 
 ## Alcance
