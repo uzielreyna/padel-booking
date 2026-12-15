@@ -7,17 +7,20 @@ import { availabilityRouter } from "./availability/routes";
 import { bookingsRouter } from "./bookings/routes";
 import { adminBookingsRouter } from "./bookings/adminRoutes";
 import { blocksRouter } from "./blocks/routes";
+import helmet from "helmet";
+import { authLimiter } from "./auth/rateLimit";
 
 export const app = express();
 
+app.use(helmet());
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/auth", authRouter);
+app.use("/auth", authLimiter, authRouter);
 app.use("/admin/courts", courtsRouter);
 app.use("/admin/settings", settingsRouter);
 app.use("/availability", availabilityRouter);
