@@ -13,7 +13,10 @@ import { authLimiter } from "./auth/rateLimit";
 export const app = express();
 
 app.use(helmet());
-app.use(cors());
+const allowedOrigin = process.env.CORS_ORIGIN;
+app.use(
+  cors(allowedOrigin ? { origin: allowedOrigin.split(",") } : undefined)
+);
 app.use(express.json({ limit: "10kb" }));
 
 app.get("/health", (_req, res) => {
