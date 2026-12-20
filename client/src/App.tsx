@@ -4,6 +4,7 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { Layout } from "./Layout";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
+import { Home } from "./pages/Home";
 import { Book } from "./pages/Book";
 import { MyBookings } from "./pages/MyBookings";
 import { Courts } from "./pages/admin/Courts";
@@ -20,7 +21,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
-              <Route path="/" element={<Book />} />
+              <Route path="/" element={<Home />} />
+              <Route path="/book" element={<Book />} />
               <Route path="/mine" element={<MyBookings />} />
             </Route>
           </Route>
